@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 import dotenv from "dotenv";
-import User from "./src/models/User";
+import User from "./models/User";
 import bcrypt from "bcryptjs";
 
 dotenv.config();
@@ -14,16 +14,16 @@ const seedAdmin = async () => {
     await mongoose.connect(mongoURI);
     console.log("Connected to MongoDB");
 
-    const email = "admin@nanu.com";
-    const password = "password123";
+    const email = process.env.ADMIN_EMAIL || "";
+    const password = process.env.ADMIN_PASSWORD || "";
+
+    if (!email || !password) {
+      throw new Error("ADMIN_EMAIL or ADMIN_PASSWORD is missing");
+    }
 
     const existingUser = await User.findOne({ email });
     if (existingUser) {
       console.log("Admin user already exists");
-      // Optional: reset password if needed
-      // existingUser.password = await bcrypt.hash(password, 10);
-      // await existingUser.save();
-      // console.log("Password reset");
     } else {
       const hashedPassword = await bcrypt.hash(password, 10);
       const newUser = new User({ email, password: hashedPassword, role: "admin" });
